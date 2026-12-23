@@ -112,7 +112,7 @@ export class Menu {
         make('div', { className: 'row' }, this.button('One player', () => this.actions.play(1), true), this.button('Two players', () => this.actions.play(2)), settings),
         make('h2', { textContent: 'Controls' }),
         ...(input.touch
-          ? [make('p', { textContent: 'Tap anywhere on the table to swing. You can swing as often as you like.' }), make('p', { textContent: 'With two players, the pitcher taps a pitch under the table while the batter looks away.' })]
+          ? [make('p', { textContent: 'Tap anywhere on the table to swing. You can swing as often as you like. Pause is on the scoreboard.' }), make('p', { textContent: 'With two players, the pitcher taps a pitch under the table while the batter looks away.' })]
           : [this.keyList(['swing', 'pause']), make('h2', { textContent: 'Two players: the pitcher picks in secret' }), this.keyList(PITCH_TYPES)]),
         ...this.scoreList(-1),
       ];

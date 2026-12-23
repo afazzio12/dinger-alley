@@ -28,6 +28,7 @@ interface Lamp {
 export class TableView {
   readonly renderer: THREE.WebGLRenderer;
   readonly board = new Scoreboard();
+  private boardGlass!: THREE.Mesh;
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(28, 1, 1, 80);
   private table = new THREE.Group();
@@ -275,6 +276,27 @@ export class TableView {
       target.z -= ((low + high) / 2) * distance * 0.25;
       distance *= 1 + 0.6 * (Math.max((high - low) / 2, wide) / 0.985 - 1);
     }
+    this.camera.updateMatrixWorld(true);
+    this.placeCorner(w, h);
+  }
+
+  /** Tells the page where the free corner of the scoreboard is, right of the title, for the Pause button. */
+  private placeCorner(w: number, h: number) {
+    const width = 6.7;
+    const height = width / this.board.aspect;
+    const at = (x: number, y: number) => {
+      const p = this.boardGlass.localToWorld(new THREE.Vector3((x - 0.5) * width, (0.5 - y) * height, 0)).project(this.camera);
+      return [((p.x + 1) / 2) * w, ((1 - p.y) / 2) * h];
+    };
+    const [left] = at(0, 0.24);
+    const [right, bottom] = at(0.995, 0.24);
+    const style = this.parent.style;
+    // On a small table, such as a phone held sideways, the button goes beside the scoreboard instead.
+    const beside = right - left < 260 && w - right > 110;
+    const size = beside ? 72 : Math.max(50, Math.min(96, 0.225 * (right - left)));
+    style.setProperty('--corner-width', `${size}px`);
+    style.setProperty('--corner-right', `${beside ? w - right - size - 20 : w - right}px`);
+    style.setProperty('--corner-bottom', `${Math.max(30, bottom)}px`);
   }
 
   private add<M extends THREE.Material>(geo: THREE.BufferGeometry, material: M, castShadow = true, parent: THREE.Object3D = this.table) {
@@ -522,6 +544,7 @@ export class TableView {
     const glass = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: this.board.texture, toneMapped: false }));
     glass.position.z = 0.02;
     box.add(glass);
+    this.boardGlass = glass;
     box.position.set(0, 1.72 + h / 2, -6.8);
     box.rotation.x = -0.22;
     this.table.add(box);

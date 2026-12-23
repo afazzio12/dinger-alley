@@ -28,7 +28,8 @@
 
       #pause { display: none; }
       .touch { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-      .touch #pause { display: block; margin-left: auto; min-height: 44px; }
+      .touch #pause { display: block; position: absolute; z-index: 1; right: var(--corner-right); top: calc(var(--corner-bottom) - 28px); width: var(--corner-width); height: 28px; box-sizing: border-box; padding: 0; font-size: 13px; font-weight: 700; color: var(--ink); background: var(--lamp); border: 2px solid var(--ink); border-radius: 6px; }
+      .touch #pause::after { content: ''; position: absolute; inset: -14px -12px -6px; } /* easier to hit than it looks */
       .touch #fps { display: none; }
       .touch #foot { gap: 12px; padding: 6px 12px; }
       .touch #timing { min-width: 0; flex: 0 0 130px; font-size: 13px; line-height: 1.25; }
@@ -67,13 +68,12 @@
   </head>
   <body>
     <div id="message" role="status"></div>
-    <div id="view"></div>
+    <div id="view"><button id="pause" type="button">Pause</button></div>
     <div id="pitchkeys" hidden></div>
     <div id="foot">
       <span id="timing">Timing</span>
       <div id="meter"><i id="needle" hidden></i></div>
       <span id="fps"></span>
-      <button id="pause" type="button">Pause</button>
     </div>
     <div id="menu"><div id="panel"><p role="status">Loading the ballpark</p></div></div>
     <script type="module" src="/src/main.ts"></script>

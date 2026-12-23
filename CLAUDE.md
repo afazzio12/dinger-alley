@@ -62,7 +62,7 @@ Check each stage in a real browser before handing it over. FPS readings only cou
 
 ## Phones and publishing
 - One page serves computers and phones. `src/touch.ts` follows whichever input was used last and sets the `touch` class on the page; the keyboard version must stay unchanged by touch work.
-- By touch, a tap anywhere but a button swings at the moment the finger lands. The two-player pitch list becomes buttons, and a Pause button appears.
+- By touch, a tap anywhere but a button swings at the moment the finger lands. The two-player pitch list becomes buttons, and a Pause button appears on the scoreboard (`placeCorner` in `scene.ts` finds the spot). The user asked for it there.
 - `scriptLast` in `vite.config.ts` puts the script at the end of the page so "Loading" shows during the download.
 - Pushing to `main` runs `.github/workflows/publish.yml`: tests, build, then GitHub Pages.
 - Never upload `reference.png` (copyrighted artwork). It is in `.gitignore`.
