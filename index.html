@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#15181c" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <link rel="icon" href="data:," />
+    <title>Dinger Alley</title>
+    <style>
+      :root { --ink: #15181c; --paper: #f3efe2; --muted: #a9afb5; --green: #0b6a58; --lamp: #ffd23f; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--paper); font: 15px/1.45 system-ui, sans-serif; }
+      body { display: flex; flex-direction: column; box-sizing: border-box; height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+      [hidden] { display: none !important; }
+
+      #message { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+      #view { flex: 1; min-height: 0; position: relative; }
+      canvas { display: block; position: absolute; }
+      #pitchkeys { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; padding: 8px 24px 0; }
+      #foot { display: flex; align-items: center; gap: 24px; padding: 8px 24px; min-height: 24px; font-variant-numeric: tabular-nums; }
+      #timing { min-width: 230px; }
+      #meter { position: relative; flex: 0 1 220px; height: 10px; background: linear-gradient(90deg, #3b6fb5, #e8e2cc 50%, #c2553c); }
+      #meter i { position: absolute; top: -5px; width: 4px; height: 20px; margin-left: -2px; background: #fff; outline: 2px solid var(--ink); }
+      #fps { margin-left: auto; white-space: nowrap; color: var(--muted); }
+
+      #pause { display: none; }
+      .touch { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+      .touch #pause { display: block; margin-left: auto; min-height: 44px; }
+      .touch #fps { display: none; }
+      .touch #foot { gap: 12px; padding: 6px 12px; }
+      .touch #timing { min-width: 0; flex: 0 0 130px; font-size: 13px; line-height: 1.25; }
+      .touch #meter { flex: 1 1 60px; }
+      .touch #pitchkeys { flex-wrap: nowrap; gap: 6px; padding: 6px 8px 0; }
+      .touch #pitchkeys button { flex: 1; min-height: 48px; padding: 4px; font-size: 13px; line-height: 1.15; }
+      .touch #pitchkeys button:hover { background: #2b3138; }
+      .touch #menu { touch-action: pan-y; }
+      .touch #panel button { min-height: 48px; }
+      .touch input[type='range'] { height: 40px; }
+      @media (max-width: 480px) {
+        #panel h1 { font-size: 42px; }
+        .slider { grid-template-columns: 118px 1fr 44px; }
+      }
+
+      #menu { position: fixed; inset: 0; overflow: auto; display: grid; background: #15181cf0; }
+      #panel { margin: auto; padding: 24px; width: min(440px, 100vw - 48px); }
+      #panel h1 { font-size: 52px; line-height: 1; margin: 0 0 24px; }
+      #panel h2 { font-size: 18px; margin: 24px 0 8px; }
+      #panel p { margin: 0 0 16px; font-size: 18px; }
+      #panel p.note { margin: 12px 0 16px; font-size: 15px; color: var(--muted); }
+      button { font: inherit; font-weight: 600; color: var(--paper); background: #2b3138; border: 0; border-radius: 6px; padding: 10px 16px; cursor: pointer; }
+      button:hover { background: #3a424b; }
+      button.primary, button[aria-pressed='true'] { background: var(--lamp); color: var(--ink); }
+      button.primary:hover { background: #ffdf73; }
+      :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+      .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+      .list { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; font-variant-numeric: tabular-nums; }
+      .list button { min-width: 110px; padding: 5px 12px; }
+      .list .new { color: var(--lamp); font-weight: 700; }
+      kbd { text-align: center; font: inherit; font-weight: 600; padding: 1px 10px; border: 1px solid var(--muted); border-radius: 4px; }
+      .slider { display: grid; grid-template-columns: 150px 1fr 48px; gap: 12px; align-items: center; margin: 8px 0; }
+      .slider output { text-align: right; font-variant-numeric: tabular-nums; }
+      input[type='range'] { width: 100%; accent-color: var(--lamp); }
+    </style>
+  </head>
+  <body>
+    <div id="message" role="status"></div>
+    <div id="view"></div>
+    <div id="pitchkeys" hidden></div>
+    <div id="foot">
+      <span id="timing">Timing</span>
+      <div id="meter"><i id="needle" hidden></i></div>
+      <span id="fps"></span>
+      <button id="pause" type="button">Pause</button>
+    </div>
+    <div id="menu"><div id="panel"><p role="status">Loading the ballpark</p></div></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

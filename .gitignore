@@ -1,0 +1,5 @@
+node_modules
+dist
+.DS_Store
+# A photo of the original machine, with copyrighted artwork. Keep it off GitHub.
+reference.png
