@@ -23,7 +23,7 @@ Check each stage in a real browser before handing it over. FPS readings only cou
 - The ramp is short and thin and ends before the wall. A home run must **jump** from it into the hole above the center flap. A jump that falls short hits that center TRIPLE.
 - Seven flaps, left to right: SINGLE, OUT, DOUBLE, TRIPLE, DOUBLE, OUT, SINGLE. (Matches the real machine the user played.)
 - A ball that hits a flap pushes through it and is gone; it never rolls back down.
-- The third-grand-slam bonus inning is one-player only. Replays are too (SPEC.md).
+- One-player only: the 3rd, 7th and 12th home run of a game each add an inning, so 3 extra at most. This replaces SPEC.md's third-grand-slam bonus. Replays are one-player only too.
 - Swings are unlimited: the batter can swing again at any time, including at a ball rolling back.
 - The swing stays a single Space press. A separate power-swing key was offered and turned down.
 

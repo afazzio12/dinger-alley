@@ -77,7 +77,7 @@ export class Hud {
       }
       if (e.type === 'hit') parts.push(e.runs ? `${HIT_NAMES[e.bases]}, ${plural(e.runs, 'run')}` : HIT_NAMES[e.bases]);
       if (e.type === 'grandSlam') parts.splice(0, 1, 'Grand slam, 4 runs');
-      if (e.type === 'bonusInning') parts.push('bonus inning');
+      if (e.type === 'bonusInning') parts.push('extra inning');
       if (e.type === 'replay') parts.push('replay earned');
       if (e.type === 'sideOver') parts.push('side retired');
     }

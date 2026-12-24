@@ -80,17 +80,27 @@ describe('one-player game', () => {
     expect(g.players[0]).toMatchObject({ runs: 3, line: [1, 2] });
   });
 
-  it('the third grand slam adds one inning, once', () => {
+  it('the 3rd, 7th and 12th home runs each add an inning, and no more after that', () => {
     const g = game();
-    slam(g);
-    expect(types(slam(g))).not.toContain('bonusInning');
-    expect(types(slam(g))).toContain('bonusInning');
-    for (let i = 0; i < 3; i++) slam(g);
-    expect(g.innings).toBe(4);
-    for (let i = 0; i < 3; i++) side(g);
+    const at: number[] = [];
+    for (let n = 1; n <= 30; n++) if (types(run(g, 4)).includes('bonusInning')) at.push(n);
+    expect(at).toEqual([3, 7, 12]);
+    expect(g.innings).toBe(6);
+    for (let i = 0; i < 5; i++) side(g);
     expect(g.over).toBe(false);
     side(g);
     expect(g.over).toBe(true);
+  });
+
+  it('counts home runs across innings, and a bonus earned in the last inning keeps the game going', () => {
+    const g = game();
+    for (let i = 0; i < 2; i++) {
+      run(g, 4);
+      side(g);
+    }
+    run(g, 3, 4);
+    side(g);
+    expect([g.over, g.inning, g.innings]).toEqual([false, 4, 4]);
   });
 
   it('a home run without the bases loaded is not a grand slam', () => {
@@ -138,7 +148,7 @@ describe('two-player game', () => {
 
   it('has no bonus inning and no replays', () => {
     const g = game(2);
-    const e = Array.from({ length: 7 }, () => slam(g)).flat();
+    const e = Array.from({ length: 12 }, () => slam(g)).flat();
     expect(types(e)).not.toContain('bonusInning');
     expect(types(e)).not.toContain('replay');
     expect(g.innings).toBe(3);

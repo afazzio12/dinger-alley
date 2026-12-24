@@ -95,8 +95,8 @@ export const CONFIG = {
     innings: 3,
     outs: 3,
     strikes: 3,
-    /** One-player only: this many grand slams add one inning. */
-    grandSlamsForBonusInning: 3,
+    /** One-player only: home run totals that each add one inning. */
+    bonusInningHomeRuns: [3, 7, 12],
     /** One-player only: run totals that earn a replay. */
     replayRuns: [18, 24],
   },

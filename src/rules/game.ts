@@ -9,7 +9,7 @@ export type GameEvent =
   | { type: 'out'; struckOut: boolean }
   /** Bases are 0 = batter at home, 1 to 3, and 4 = scored. */
   | { type: 'hit'; bases: Hit; runs: number; moves: { from: number; to: number }[] }
-  | { type: 'grandSlam'; count: number }
+  | { type: 'grandSlam' }
   | { type: 'bonusInning' }
   | { type: 'replay'; atRuns: number }
   | { type: 'sideOver'; player: number; inning: number }
@@ -19,7 +19,7 @@ export interface PlayerScore {
   runs: number;
   /** Runs in each inning so far. */
   line: number[];
-  grandSlams: number;
+  homeRuns: number;
 }
 
 /** The rules of the game. Knows nothing about physics, graphics, or time. */
@@ -38,7 +38,7 @@ export class Game {
 
   constructor(private rules: Config['rules'], playerCount: 1 | 2 = 1) {
     this.innings = rules.innings;
-    this.players = Array.from({ length: playerCount }, () => ({ runs: 0, line: [0], grandSlams: 0 }));
+    this.players = Array.from({ length: playerCount }, () => ({ runs: 0, line: [0], homeRuns: 0 }));
   }
 
   play(p: Play): GameEvent[] {
@@ -69,9 +69,10 @@ export class Game {
 
     const events: GameEvent[] = [{ type: 'hit', bases, runs, moves }];
     const solo = this.players.length === 1;
-    if (bases === 4 && loaded) {
-      events.push({ type: 'grandSlam', count: ++me.grandSlams });
-      if (solo && me.grandSlams === this.rules.grandSlamsForBonusInning) {
+    if (bases === 4) {
+      me.homeRuns++;
+      if (loaded) events.push({ type: 'grandSlam' });
+      if (solo && this.rules.bonusInningHomeRuns.includes(me.homeRuns)) {
         this.innings++;
         events.push({ type: 'bonusInning' });
       }

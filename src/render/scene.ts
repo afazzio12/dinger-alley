@@ -446,7 +446,7 @@ export class TableView {
       const print =
         s < 0
           ? card('DINGER ALLEY', [['3 outs per inning', ''], ['3 innings per game', ''], ['18 runs', '1 replay'], ['24 runs', '1 replay']])
-          : card('HOW TO SCORE', [['Flaps', 'as marked'], ['Jump the gap', 'home run'], ['Roll back', 'strike'], ['3rd grand slam', '+1 inning']]);
+          : card('HOW TO SCORE', [['Flaps', 'as marked'], ['Jump the gap', 'home run'], ['Roll back', 'strike'], ['3, 7, 12 homers', '+1 inning']]);
       const paper = this.add(new THREE.PlaneGeometry(1.12, 0.7), new THREE.MeshStandardMaterial({ map: print, roughness: 0.5 }), false);
       paper.rotation.x = -Math.PI / 2;
       paper.position.set(s * 2.33, RAIL_TOP + 0.004, 4.72);
