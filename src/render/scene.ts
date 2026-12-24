@@ -4,6 +4,7 @@ import { buildTable, rampPieces } from '../physics/table';
 import type { Sim } from '../physics/sim';
 import { brushed, canvas, card, carpet, FIELD, flapFace, grandstand, PAINT, playfield, RUN_FRAMES, runnerSheet, scuffs, speckle, texture } from './art';
 import { Confetti } from './confetti';
+import { AutoResolution, lite } from './quality';
 import { buildRoom } from './room';
 import { Scoreboard } from './scoreboard';
 
@@ -34,6 +35,7 @@ export class TableView {
   private table = new THREE.Group();
   private ball: THREE.Mesh;
   private mirror: THREE.CubeCamera;
+  private mirrorTarget: THREE.WebGLCubeRenderTarget;
   private roomBackground: THREE.Texture;
   private hiddenFromMirror: THREE.Object3D[] = [];
   private bat = new THREE.Group();
@@ -53,10 +55,14 @@ export class TableView {
   private frame = 0;
   private calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   private steel: THREE.MeshStandardMaterial;
+  private resolution = new AutoResolution((ratio) => {
+    this.renderer.setPixelRatio(ratio);
+    this.resize();
+  });
 
   constructor(private c: Config, sim: Sim, private parent: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.renderer.setPixelRatio(lite ? this.resolution.ratio : Math.min(devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.shadowMap.autoUpdate = false; // once per frame, not again for every reflection
@@ -82,14 +88,15 @@ export class TableView {
     const key = new THREE.DirectionalLight(0xfff0d6, 2.5);
     key.position.set(-3.5, 11, 3.5);
     key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.mapSize.setScalar(lite ? 1024 : 2048);
     key.shadow.radius = 3;
     key.shadow.normalBias = 0.02;
     Object.assign(key.shadow.camera, { left: -6, right: 6, top: 8, bottom: -8, near: 1, far: 22 });
     // Soft fill with no highlight of its own: a point light's reflection here looked like a second ball.
     const fill = new THREE.HemisphereLight(0xe8f4ff, 0x40382c, 0.7);
     this.table.rotation.x = (c.world.slopeDeg * Math.PI) / 180;
-    this.table.add(fill, this.holeLight);
+    this.table.add(fill);
+    if (!lite) this.table.add(this.holeLight); // even switched off, a light costs time at every pixel
     this.scene.add(this.table, key);
 
     this.buildFloor();
@@ -99,10 +106,15 @@ export class TableView {
     this.buildLamps();
     this.buildBat();
     this.buildBackbox();
-    this.buildGlass();
+    if (!lite) this.buildGlass(); // a faint sheen, but it covers the whole table
 
     // A mirror ball: it shows a live picture of the table around it.
-    const target = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+    const target = new THREE.WebGLCubeRenderTarget(lite ? 64 : 128, {
+      type: THREE.HalfFloatType,
+      generateMipmaps: !lite,
+      minFilter: lite ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter,
+    });
+    this.mirrorTarget = target;
     this.mirror = new THREE.CubeCamera(0.05, 40, target);
     this.scene.add(this.mirror);
     this.ball = new THREE.Mesh(new THREE.SphereGeometry(c.ball.radius, 48, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.75, 1.8, 1.85), map: scuffs(), envMap: target.texture }));
@@ -115,6 +127,30 @@ export class TableView {
 
     new ResizeObserver(() => this.resize()).observe(parent);
     this.resize();
+    this.warmUp();
+  }
+
+  /**
+   * Draws everything once, hidden things too, so nothing has to be prepared in
+   * the middle of a play. The spare runner stays, to keep its artwork loaded.
+   */
+  private warmUp() {
+    const spare = this.makeRunner();
+    const hidden: THREE.Object3D[] = [spare];
+    this.scene.traverse((o) => {
+      if (o.visible) return;
+      hidden.push(o);
+      o.visible = true;
+    });
+    this.updateMirror(true);
+    this.renderer.shadowMap.needsUpdate = true;
+    this.renderer.render(this.scene, this.camera);
+    for (const o of hidden) o.visible = false;
+  }
+
+  /** Tells the view how long the last frame of play took. */
+  paceFrame(ms: number) {
+    if (lite) this.resolution.frame(ms);
   }
 
   /** Kicks a flap back; it swings on its hinge and settles by itself. */
@@ -232,17 +268,26 @@ export class TableView {
     this.bat.rotation.y = -(sim.bat.prevAngle + (sim.bat.angle - sim.bat.prevAngle) * blend);
 
     // Refresh the ball's reflection every other frame; it is too small to tell.
-    if (this.ball.visible && this.frame++ % 2 === 0) this.updateMirror();
+    if (this.ball.visible && (this.frame++ % 2 === 0 || lite)) this.updateMirror();
     this.renderer.shadowMap.needsUpdate = true;
     this.renderer.render(this.scene, this.camera);
   }
 
-  private updateMirror() {
+  /** On phones, one of the reflection's six sides is redrawn per frame, which keeps every frame equally light. */
+  private updateMirror(all = !lite) {
     this.ball.getWorldPosition(this.mirror.position);
     const shown = this.hiddenFromMirror.map((o) => o.visible);
     this.hiddenFromMirror.forEach((o) => (o.visible = false));
     this.scene.background = this.roomBackground;
-    this.mirror.update(this.renderer, this.scene);
+    if (all) this.mirror.update(this.renderer, this.scene);
+    else {
+      const side = this.frame % 6;
+      const eye = this.mirror.children[side] as THREE.PerspectiveCamera;
+      this.mirror.updateMatrixWorld();
+      this.renderer.setRenderTarget(this.mirrorTarget, side);
+      this.renderer.render(this.scene, eye);
+      this.renderer.setRenderTarget(null);
+    }
     this.scene.background = null;
     this.hiddenFromMirror.forEach((o, i) => (o.visible = shown[i]));
   }
@@ -352,7 +397,7 @@ export class TableView {
     // Clear-coated, like a varnished and waxed playfield.
     const top = this.add(
       new THREE.PlaneGeometry(2 * w, z1 - z0),
-      new THREE.MeshPhysicalMaterial({ map: playfield(this.c, w, z0, z1), roughness: 0.55, clearcoat: 0.7, clearcoatRoughness: 0.12 }),
+      new THREE.MeshPhysicalMaterial({ map: playfield(this.c, w, z0, z1), roughness: 0.55, clearcoat: lite ? 0 : 0.7, clearcoatRoughness: 0.12 }),
       false,
     );
     top.rotation.x = -Math.PI / 2;
@@ -372,7 +417,7 @@ export class TableView {
   private buildCabinet() {
     const t = this.c.table;
     const { inner, outer, back, front, backTop, frontTop } = CABINET;
-    const green = new THREE.MeshPhysicalMaterial({ color: PAINT.rail, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3 });
+    const green = new THREE.MeshPhysicalMaterial({ color: PAINT.rail, roughness: 0.42, clearcoat: lite ? 0 : 0.35, clearcoatRoughness: 0.3 });
     const rubber = new THREE.MeshStandardMaterial({ color: 0x8c9198, roughness: 0.75 });
     for (const b of buildTable(this.c)) {
       if (!b.name.endsWith('side') && !b.name.endsWith('taper')) continue;
@@ -427,7 +472,7 @@ export class TableView {
   private buildRamp() {
     const { ramp } = this.c;
     const [wedge, back] = rampPieces(this.c);
-    const metal = new THREE.MeshPhysicalMaterial({ color: 0x27b295, roughness: 0.3, metalness: 0.25, clearcoat: 0.6, side: THREE.DoubleSide });
+    const metal = new THREE.MeshPhysicalMaterial({ color: 0x27b295, roughness: 0.3, metalness: 0.25, clearcoat: lite ? 0 : 0.6, side: THREE.DoubleSide });
     const dark = new THREE.MeshStandardMaterial({ color: PAINT.teal, roughness: 0.6, side: THREE.DoubleSide });
     const solid = (corners: [number, number, number][], faces: number[][], material: THREE.Material) => {
       const geo = new THREE.BufferGeometry();
@@ -518,7 +563,7 @@ export class TableView {
 
   private buildBat() {
     const b = this.c.bat;
-    const black = new THREE.MeshPhysicalMaterial({ color: 0x141416, roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.25 });
+    const black = new THREE.MeshPhysicalMaterial({ color: 0x141416, roughness: 0.38, clearcoat: lite ? 0 : 0.5, clearcoatRoughness: 0.25 });
     const body = this.add(new THREE.CapsuleGeometry(b.radius, b.length, 12, 32), black, true, this.bat);
     body.rotation.z = -Math.PI / 2;
     body.position.x = b.length / 2;

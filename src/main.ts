@@ -236,6 +236,7 @@ view.renderer.setAnimationLoop(() => {
   const now = performance.now();
   if (playing) {
     const seconds = Math.min(live.sim.maxFrameSeconds, (now - lastFrame) / 1000);
+    view.paceFrame(now - lastFrame);
     simmedTo = Math.max(simmedTo, now - live.sim.maxFrameSeconds * 1000);
     const stepMs = sim.dt * 1000;
     while (simmedTo + stepMs <= now) {

@@ -1,5 +1,6 @@
 import type * as THREE from 'three';
 import { canvas, DISPLAY, PAINT, texture } from './art';
+import { lite } from './quality';
 
 export interface BoardState {
   /** Two score windows. The second shows the best score in a one-player game. */
@@ -31,7 +32,10 @@ export class Scoreboard {
   private dirty = true;
 
   constructor() {
-    const [cv, g] = canvas(W, H);
+    // Half size is still sharp on a phone, and four times quicker to redraw as a pitch is thrown.
+    const scale = lite ? 0.5 : 1;
+    const [cv, g] = canvas(W * scale, H * scale);
+    g.scale(scale, scale);
     this.g = g;
     this.texture = texture(cv);
   }

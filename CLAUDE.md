@@ -66,3 +66,5 @@ Check each stage in a real browser before handing it over. FPS readings only cou
 - `scriptLast` in `vite.config.ts` puts the script at the end of the page so "Loading" shows during the download.
 - Pushing to `main` runs `.github/workflows/publish.yml`: tests, build, then GitHub Pages.
 - Never upload `reference.png` (copyrighted artwork). It is in `.gitignore`.
+- Phones get a lighter picture (`lite` in `src/render/quality.ts`): smaller shadows, no table glass or clear coat, one side of the ball's reflection per frame, and a half-size scoreboard. `AutoResolution` then lowers the resolution if frames are still being missed. Physics is the same everywhere; it is a tiny part of each frame.
+- `warmUp` in `scene.ts` draws every hidden thing once at load. Anything new that first appears during play must exist by then, or it causes a hitch.
