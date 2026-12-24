@@ -31,7 +31,7 @@
       .touch #pause { display: block; position: absolute; z-index: 1; right: var(--corner-right); top: calc(var(--corner-bottom) - 28px); width: var(--corner-width); height: 28px; box-sizing: border-box; padding: 0; font-size: 13px; font-weight: 700; color: var(--ink); background: var(--lamp); border: 2px solid var(--ink); border-radius: 6px; }
       .touch #pause::after { content: ''; position: absolute; inset: -14px -12px -6px; } /* easier to hit than it looks */
       .touch #fps { display: none; }
-      .touch #foot { gap: 12px; padding: 6px 12px; }
+      .touch #foot { gap: 12px; padding: 6px 12px; height: 34px; } /* fixed, so a second line of text can't resize the table */
       .touch #timing { min-width: 0; flex: 0 0 130px; font-size: 13px; line-height: 1.25; }
       .touch #meter { flex: 1 1 60px; }
       .touch #pitchkeys { flex-wrap: nowrap; gap: 6px; padding: 6px 8px 0; }

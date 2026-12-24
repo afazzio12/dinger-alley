@@ -55,6 +55,8 @@ export class TableView {
   private frame = 0;
   private calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   private steel: THREE.MeshStandardMaterial;
+  /** Resizing wipes the picture, so it waits for `draw`, which fills it again before anyone sees. */
+  private resized = false;
   private resolution = new AutoResolution((ratio) => {
     this.renderer.setPixelRatio(ratio);
     this.resize();
@@ -125,7 +127,7 @@ export class TableView {
     this.scene.add(this.confetti.mesh);
     this.hiddenFromMirror.push(this.ball, this.confetti.mesh);
 
-    new ResizeObserver(() => this.resize()).observe(parent);
+    new ResizeObserver(() => (this.resized = true)).observe(parent);
     this.resize();
     this.warmUp();
   }
@@ -251,6 +253,7 @@ export class TableView {
 
   /** `blend` is how far we are between the last two physics steps, 0 to 1. */
   draw(sim: Sim, blend: number) {
+    if (this.resized) this.resize();
     const { pos, prevPos } = sim;
     this.ball.visible = sim.phase !== 'waiting';
     this.ball.position.set(
@@ -294,6 +297,7 @@ export class TableView {
 
   /** Backs the camera off just far enough to fit the whole machine, whatever the window's shape. */
   private resize() {
+    this.resized = false;
     const { clientWidth: w, clientHeight: h } = this.parent;
     if (!w || !h) return;
     this.renderer.setSize(w, h);
